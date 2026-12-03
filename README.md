@@ -4,7 +4,7 @@
 
 **[Windows 11 x64 kurucusunu indir](https://github.com/talhababa31/usb-audio-studio/releases/latest/download/USB-Audio-Studio-Windows-x64-Setup.exe)** · [Sürümler ve SHA-256](https://github.com/talhababa31/usb-audio-studio/releases)
 
-## v1.2.0
+## v1.3.0
 
 Samsung cihazların algılanmasıyla ilgili düzeltmeyi içeren ADB (en az 36.0.2) ve scrcpy 3.3.4 kullanılır. **Bağlantı → ADB’yi yeniden başlat**, bu bilgisayardaki ADB sunucusunu paketlenen sürümle yeniden açar. Diğer ADB oturumları bu işlem sırasında kesilir.
 
