@@ -1,4 +1,4 @@
-<p align="center"><img src="src/assets/usb-audio-studio.webp" alt="USB Audio Studio mikrofon ve telefon logosu" width="108"></p>
+<p align="center"><img src="src/assets/usb-audio-studio-logo.png" alt="USB Audio Studio logosu" width="520"></p>
 
 # USB Audio Studio
 
