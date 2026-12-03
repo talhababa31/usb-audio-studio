@@ -17,8 +17,9 @@ try {
   $adb = Join-Path $dest 'adb.exe'
   if ((& $adb version | Out-String) -notmatch 'Version (36\.0\.[2-9]|3[7-9]\.)') {
     $platform = Join-Path $work 'platform.zip'
-    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools_r36.0.2-windows.zip' -OutFile $platform -UseBasicParsing
+    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $platform -UseBasicParsing
     Expand-Archive $platform (Join-Path $work 'android')
+    Copy-Item (Join-Path "$work/android/platform-tools" '*.dll') $dest -Force
     foreach ($file in 'adb.exe','AdbWinApi.dll','AdbWinUsbApi.dll') {
       Copy-Item (Join-Path "$work/android/platform-tools" $file) $dest -Force
     }
