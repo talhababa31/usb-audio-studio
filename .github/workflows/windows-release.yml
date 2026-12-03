@@ -2,34 +2,60 @@ name: Windows installer
 on:
   push:
     branches: [main]
-    paths: ['usb-audio-source.zip', '.github/workflows/windows-release.yml']
+    paths: ['usb-audio-studio-v1.1.0-src.zip', 'src/**', 'src-tauri/**', 'tools/**', '.github/workflows/windows-release.yml']
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Extract project
-        run: Expand-Archive usb-audio-source.zip project
-      - name: Prepare USB resources
-        working-directory: project
+      - name: Materialize project source and documentation
+        shell: pwsh
+        run: |
+          $archive = 'usb-audio-studio-v1.1.0-src.zip'
+          if (Test-Path $archive) {
+            Expand-Archive -Force $archive .
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add README.md src src-tauri tools
+            git rm -- $archive
+            git commit -m 'Publish browsable studio source, project logo and Turkish user guide'
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            git push origin HEAD:main
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Prepare verified Android tools
         run: ./tools/prepare.ps1
-      - name: Test audio processing
-        working-directory: project
-        run: cargo test --manifest-path src-tauri/Cargo.toml
-      - name: Build Windows setup
-        working-directory: project
+      - name: Check UI and Windows audio and USB tests
+        run: |
+          node --check src/studio.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build Windows x64 installer
         run: npx --yes --package @tauri-apps/cli@2 tauri build --bundles nsis
-      - name: Publish Windows installer
+      - name: Verify packaged USB tools and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $files = @(Get-ChildItem project/src-tauri/target/release/bundle/nsis/*-setup.exe)
+          $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
           if ($files.Count -ne 1) { throw 'Expected one Windows installer' }
           $name = 'USB-Audio-Studio-Windows-x64-Setup.exe'
           Copy-Item $files[0].FullName $name
+          $dir = Join-Path $env:RUNNER_TEMP 'StudioSmoke'
+          $installer = Start-Process $files[0].FullName -ArgumentList '/S',("/D="+$dir) -PassThru
+          if (!$installer.WaitForExit(120000) -or $installer.ExitCode -ne 0) { throw 'Silent installation failed' }
+          foreach ($tool in 'adb.exe','AdbWinApi.dll','AdbWinUsbApi.dll','scrcpy-server') {
+            if (!(Test-Path (Join-Path $dir "resources/$tool"))) { throw "Missing installed resource: $tool" }
+          }
+          & "$dir/resources/adb.exe" devices -l
+          if ($LASTEXITCODE) { throw 'Installed ADB failed to enumerate' }
           $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Encoding ascii SHA256SUMS.txt
-          gh release create v1.0.0 --target $env:GITHUB_SHA --title 'USB Audio Studio v1.0.0' --notes 'Windows 11 x64 için kurucuyu indirin. Telefonda USB hata ayıklamayı açın. Discord veya OBS girişinde CABLE Output seçin.' $name SHA256SUMS.txt
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $commit = git rev-parse HEAD
+          gh release create "v$version" --target $commit --title "USB Audio Studio v$version" --notes 'USB cihaz algılama, Windows USB tanısı, Yenile, ayarlar ve yeni stüdyo logosu. Galaxy A15 görünmüyorsa Bağlantı menüsünden Windows USB tanısını açın.' $name SHA256SUMS.txt
