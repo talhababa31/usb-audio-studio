@@ -68,7 +68,7 @@ jobs:
             @'
           const sock=new WebSocket(process.env.STUDIO_TEST_WS);
           const timer=setTimeout(()=>process.exit(1),20000);
-          sock.onopen=()=>sock.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{awaitPromise:true,returnByValue:true,expression:`(async()=>{ const invoke=window.__TAURI__.core.invoke; const [s]=await invoke('snapshot'); document.querySelector('[data-page=settings]').click(); if(document.getElementById('settings').hidden) throw Error('Settings did not open'); await invoke('output_names'); document.querySelector('[data-page=usb]').click(); if(document.getElementById('usb').hidden) throw Error('USB panel did not open'); await invoke('refresh_usb'); return typeof s.note==='string' && document.querySelector('.brand').naturalWidth>0; })()`}}));
+          sock.onopen=()=>sock.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{awaitPromise:true,returnByValue:true,expression:`(async()=>{ const invoke=window.__TAURI__.core.invoke; const [s]=await invoke('snapshot'); if(!document.getElementById('mute')||!document.getElementById('refresh')) throw Error('Main controls missing'); await invoke('output_names'); await invoke('refresh_usb'); return typeof s.note==='string' && document.querySelector('.brand').naturalWidth>0; })()`}}));
           sock.onmessage=e=>{const r=JSON.parse(e.data);if(r.id!==1)return;clearTimeout(timer);console.log(r.result);process.exit(r.result?.result?.value===true?0:1)};
           '@ | node -
             if ($LASTEXITCODE) { throw 'Installed UI / IPC test failed' }

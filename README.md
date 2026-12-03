@@ -16,12 +16,11 @@ Tanı raporu Android sunucusunun son mesajlarını ve Windows ses çıkışları
 
 Elindeki Android telefonu, seslendirme yaparken, Discord’da konuşurken veya OBS ile yayın açarken bilgisayar mikrofonu olarak kullanabilmek için geliştirdik. Hedefimiz telefona uygulama kurmadan, veri taşıyan bir USB kablosuyla bağlantı kurmak ve sesi Windows uygulamalarına tek bir girişten vermek.
 
-## Stüdyoda neler var?
+## Arayüz
 
-- **Stüdyo** telefon modelini, bağlantı durumunu ve Windows’a yönlendirilen gerçek L/R seviyelerini gösterir. Gain, 80/120 Hz low-cut ve mute buradadır.
-- **Yenile** açık ses oturumunu yeniden bağlar ve ADB listesini tekrar tarar. Programı kapatman gerekmez.
-- **Bağlantı → Windows USB tanısı** ADB’nin son cihaz listesini ve Windows’un gördüğü Samsung, Android, ADB veya MTP aygıtlarını ayrı gösterir. Rapor uygulamada kalır. Birden fazla yetkili USB telefonu bağlıysa kullanacağın telefonu bırak.
-- **Ayarlar** animasyonları ve ses ayarlarını hatırlamayı açıp kapatır. Ses ayarlarını sıfırlayabilirsin.
+Tek pencere: telefon adı, tek satır bağlantı durumu, USB / Mikrofon / Çıkış aşamaları, ses çubuğu, mikrofon seviyesi ve **Sessize al**. **Yenile** açık oturumu kapatmadan USB’yi yeniden tarar. VB-CABLE yoksa yalnızca o zaman **VB-CABLE indir** düğmesi görünür. Mikrofon yakalanmaya devam eder; ses çubuğu yalnızca gerçek veri geldiğinde hareket eder.
+
+Gain, bas filtresi ve çıkış seçimi arayüzden kaldırıldı; ses yolu varsayılan olarak CABLE Input’a gider.
 
 ### Galaxy A15 görünmüyorsa
 

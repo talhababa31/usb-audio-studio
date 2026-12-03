@@ -1,12 +1,37 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>USB Audio Studio</title><link rel="stylesheet" href="studio.css"><script defer src="studio.js"></script></head>
-<body><header><img class="brand" src="assets/usb-audio-studio.webp" alt=""><h1>USB Audio <b>Studio</b></h1><button id="refresh" title="USB bağlantısını yeniden tara">↻ Yenile</button></header>
-<nav aria-label="Çalışma alanları"><button data-page="studio" aria-pressed="true">Stüdyo</button><button data-page="usb" aria-pressed="false">Bağlantı</button><button data-page="settings" aria-pressed="false">Ayarlar</button></nav>
-<main id="studio"><aside><fieldset><legend>Bas filtresi</legend><div class="switch"><label><input type="radio" name="cut" value="0" checked><span>Kapalı</span></label><label><input type="radio" name="cut" value="80"><span>80 Hz</span></label><label><input type="radio" name="cut" value="120"><span>120 Hz</span></label></div></fieldset>
-<label for="trim" class="trimLabel">Giriş kazancı <output id="value">0 dB</output></label><input id="trim" type="range" min="-24" max="24" step="0.5" value="0"><div class="scale"><span>−24</span><span>0</span><span>+24</span></div></aside>
-<section id="stage"><div class="signal" aria-label="Bağlantı aşamaları"><span id="linkUsb">USB</span><span id="linkMic">Mikrofon</span><span id="linkOut">Çıkış</span></div><h2 id="model"></h2><div id="phone"><i></i><canvas id="screen" width="210" height="240" aria-label="Canlı L/R seviye göstergesi"></canvas></div><div role="status" id="note">USB Bağlantısı Bekleniyor...</div><button hidden id="driver">VB-CABLE indir</button><small id="feedback" role="status"></small></section></main>
-<article id="usb" hidden><h2>USB bağlantısı</h2><p id="usbState" role="status"></p><p>Telefonun kilidini açıp USB hata ayıklama iznini onayla. Galaxy A15’te Otomatik Engelleyici USB komutlarını kısıtlayabilir.</p>
-<div class="actions"><button id="repair" title="Diğer açık ADB oturumları kısa süre kesilir">ADB’yi yeniden başlat</button><button id="diagnose">Windows USB tanısı</button><button id="samsung">Samsung USB sürücüsü ↗</button></div><pre id="report" aria-live="polite">Tanı, ADB listesini ve Windows’un gördüğü USB aygıtlarını gösterir.</pre>
-<p>Windows telefonu görüyor ama ADB listesi boşsa Samsung USB sürücüsünü ve telefondaki hata ayıklama ayarını kontrol et.</p></article>
-<article id="settings" hidden><h2>Stüdyo ayarları</h2><label class="row">Windows ses çıkışı<select id="output"><option value="">Otomatik · VB-CABLE</option></select></label><small id="routeMsg" role="status"></small><label class="row">Arayüz animasyonları<input id="motion" type="checkbox" checked></label><label class="row">Gain ve filtre ayarlarımı hatırla<input id="remember" type="checkbox" checked></label><button id="reset">Ses ayarlarını sıfırla</button><p>Windows çıkışı <strong>CABLE Input</strong><br>Discord / OBS mikrofonu <strong>CABLE Output</strong></p></article>
-<footer><div id="meters"><label>L <meter id="left" min="-60" max="0" value="-60"></meter><output id="ldb">−∞ dB</output></label><label>R <meter id="right" min="-60" max="0" value="-60"></meter><output id="rdb">−∞ dB</output></label></div><button id="mute" aria-pressed="false">Sessize al</button></footer></body></html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>USB Audio Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <img class="brand" src="assets/usb-audio-studio.webp" alt="" width="26" height="26">
+      <span>USB Audio Studio</span>
+    </div>
+    <button id="refresh" type="button" title="USB bağlantısını yeniden tara">Yenile</button>
+  </header>
+
+  <main>
+    <div class="status">
+      <span id="model" class="model">Telefon bekleniyor</span>
+      <span class="stages" aria-label="Bağlantı aşamaları">
+        <span id="stUsb">USB</span><span id="stMic">Mikrofon</span><span id="stOut">Çıkış</span>
+      </span>
+    </div>
+    <p id="note" role="status">USB bağlantısı bekleniyor.</p>
+    <button id="driver" type="button" hidden>VB-CABLE indir</button>
+    <div class="bar" aria-label="Mikrofon ses seviyesi"><div id="fill"></div></div>
+    <small id="feedback" role="status"></small>
+  </main>
+
+  <footer>
+    <span class="level">Mikrofon seviyesi <output id="db">−∞ dB</output></span>
+    <button id="mute" type="button" aria-pressed="false">Sessize al</button>
+  </footer>
+</body>
+</html>
