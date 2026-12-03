@@ -1,0 +1,35 @@
+name: Windows installer
+on:
+  push:
+    branches: [main]
+    paths: ['usb-audio-source.zip', '.github/workflows/windows-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project
+        run: Expand-Archive usb-audio-source.zip project
+      - name: Prepare USB resources
+        working-directory: project
+        run: ./tools/prepare.ps1
+      - name: Test audio processing
+        working-directory: project
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build Windows setup
+        working-directory: project
+        run: npx --yes --package @tauri-apps/cli@2 tauri build --bundles nsis
+      - name: Publish Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem project/src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($files.Count -ne 1) { throw 'Expected one Windows installer' }
+          $name = 'USB-Audio-Studio-Windows-x64-Setup.exe'
+          Copy-Item $files[0].FullName $name
+          $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding ascii SHA256SUMS.txt
+          gh release create v1.0.0 --target $env:GITHUB_SHA --title 'USB Audio Studio v1.0.0' --notes 'Windows 11 x64 için kurucuyu indirin. Telefonda USB hata ayıklamayı açın. Discord veya OBS girişinde CABLE Output seçin.' $name SHA256SUMS.txt
