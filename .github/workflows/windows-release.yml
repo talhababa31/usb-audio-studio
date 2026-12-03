@@ -77,4 +77,4 @@ jobs:
           "$hash  $name" | Set-Content -Encoding ascii SHA256SUMS.txt
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $commit = git rev-parse HEAD
-          gh release create "v$version" --target $commit --title "USB Audio Studio v$version" --notes 'Güncel ADB ve scrcpy, Windows çıkışından bağımsız mikrofon algılama, çıkış seçimi ve yeni logo. Galaxy A15 görünmüyorsa Bağlantı menüsünde ADB’yi yeniden başlatın.' $name SHA256SUMS.txt
+          gh release create "v$version" --target $commit --title "USB Audio Studio v$version" --notes 'Güncel ADB ve scrcpy, Windows çıkışından bağımsız mikrofon algılama, çıkış seçimi ve yeni logo. Galaxy A15 görünmüyorsa Bağlantı menüsünde ADB yeniden başlatma düğmesini kullanın.' $name SHA256SUMS.txt
