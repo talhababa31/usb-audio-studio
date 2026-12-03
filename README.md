@@ -1,8 +1,16 @@
-<p align="center"><img src="src/assets/usb-audio-studio.webp" alt="USB Audio Studio mikrofon ve telefon logosu" width="420"></p>
+<p align="center"><img src="src/assets/usb-audio-studio.webp" alt="USB Audio Studio mikrofon ve telefon logosu" width="108"></p>
 
 # USB Audio Studio
 
 **[Windows 11 x64 kurucusunu indir](https://github.com/talhababa31/usb-audio-studio/releases/latest/download/USB-Audio-Studio-Windows-x64-Setup.exe)** · [Sürümler ve SHA-256](https://github.com/talhababa31/usb-audio-studio/releases)
+
+## v1.2.0
+
+Samsung cihazların algılanmasıyla ilgili düzeltmeyi içeren ADB (en az 36.0.2) ve scrcpy 3.3.4 kullanılır. **Bağlantı → ADB’yi yeniden başlat**, bu bilgisayardaki ADB sunucusunu paketlenen sürümle yeniden açar. Diğer ADB oturumları bu işlem sırasında kesilir.
+
+Stüdyo ekranındaki USB, Mikrofon ve Çıkış göstergeleri ayrı çalışır. Mikrofon göstergesi ancak telefondan PCM veri geldiğinde yanar. Windows çıkışı açılamazsa uygulama telefon girişini ölçmeye devam eder. Bu durumda seviye göstergesi ham girişi gösterir. Ayarlar menüsünde farklı isimli bir sanal kablonun çalma ucunu elle seçebilirsin. Fiziksel hoparlör seçersen mikrofon sesi hoparlörden çalınır.
+
+Tanı raporu Android sunucusunun son mesajlarını ve Windows ses çıkışlarını da içerir. [Android Platform Tools sürüm notları](https://developer.android.com/tools/releases/platform-tools)
 
 ## Neden geliştirdik?
 
@@ -69,11 +77,11 @@ USBAudio/
 
 ## Binary'lerin gömülmesi
 
-1. prepare.ps1 resmî scrcpy 3.3.1 Windows x64 arşivini indirir ve sabit SHA-256 değerini doğrular.
+1. prepare.ps1 resmî scrcpy 3.3.4 Windows x64 arşivini indirir ve sabit SHA-256 değerini doğrular.
 2. Betik adb.exe, AdbWinApi.dll, AdbWinUsbApi.dll ve uzantısız scrcpy-server dosyasını src-tauri/resources içine birlikte kopyalar. Masaüstü scrcpy istemcisinin görevini bridge.rs üstlenir.
 3. tauri.conf.json içindeki bundle.resources değeri ["resources/"] olarak tanımlıdır. Tauri bu klasörü ve içeriğini NSIS paketine ekler.
 4. main.rs çalışma zamanında app.path().resource_dir()?.join("resources") kullanır. DLL'ler adb.exe ile aynı klasörde durur.
-5. Android sunucusunun sürümü, sunucuyu başlatan Rust komutundaki 3.3.1 ile eşleşmelidir. Sürüm yükseltirken protokolü, PCM biçimini ve betikteki hash'i birlikte kontrol edin.
+5. Android sunucusunun sürümü, sunucuyu başlatan Rust komutundaki 3.3.4 ile eşleşmelidir. Sürüm yükseltirken protokolü, PCM biçimini ve betikteki hash'i birlikte kontrol edin.
 
 ## Ses yolu ve iş parçacıkları
 
@@ -98,8 +106,8 @@ Filtrenin DC bastırma ve kanal izolasyonu testi için proje kökünde hazırlı
 
 ## Teknik kaynaklar
 
-- [scrcpy 3.3.1 ve Windows paketi](https://github.com/Genymobile/scrcpy/releases/tag/v3.3.1)
-- [scrcpy bağımsız sunucu protokolü](https://github.com/Genymobile/scrcpy/blob/v3.3.1/doc/develop.md)
-- [scrcpy mikrofon kaynakları](https://github.com/Genymobile/scrcpy/blob/v3.3.1/doc/audio.md)
+- [scrcpy 3.3.4 ve Windows paketi](https://github.com/Genymobile/scrcpy/releases/tag/v3.3.4)
+- [scrcpy bağımsız sunucu protokolü](https://github.com/Genymobile/scrcpy/blob/v3.3.4/doc/develop.md)
+- [scrcpy mikrofon kaynakları](https://github.com/Genymobile/scrcpy/blob/v3.3.4/doc/audio.md)
 - [Tauri kaynak paketleme](https://v2.tauri.app/develop/resources/)
 - [VB-CABLE kurulum ve aygıt yönleri](https://vb-audio.com/Cable/)
