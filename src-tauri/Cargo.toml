@@ -1,0 +1,20 @@
+[package]
+name = "usb-audio"
+version = "1.1.0"
+edition = "2021"
+build = "build.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri-plugin-single-instance = "2"
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+anyhow = "1"
+cpal = "0.15.3"
+crossbeam-queue = "0.3"
+tokio = { version = "1", features = ["rt", "time", "process", "io-util", "net", "macros", "sync"] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
