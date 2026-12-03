@@ -2,7 +2,7 @@ name: Windows installer
 on:
   push:
     branches: [main]
-    paths: ['usb-audio-studio-v1.1.0-src.zip', 'src/**', 'src-tauri/**', 'tools/**', '.github/workflows/windows-release.yml']
+    paths: ['studio-v1.2.0-update.zip', 'src/**', 'src-tauri/**', 'tools/**', '.github/workflows/windows-release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,9 +17,11 @@ jobs:
       - name: Materialize project source and documentation
         shell: pwsh
         run: |
-          $archive = 'usb-audio-studio-v1.1.0-src.zip'
+          $archive = 'studio-v1.2.0-update.zip'
           if (Test-Path $archive) {
             Expand-Archive -Force $archive .
+            cargo fmt --manifest-path src-tauri/Cargo.toml
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add README.md src src-tauri tools
@@ -54,8 +56,25 @@ jobs:
           }
           & "$dir/resources/adb.exe" devices -l
           if ($LASTEXITCODE) { throw 'Installed ADB failed to enumerate' }
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9332'
+          $appFile = Get-ChildItem $dir -Filter '*.exe' | Where-Object Name -NotMatch '^uninstall' | Select-Object -First 1
+          $app = Start-Process $appFile.FullName -PassThru
+          try {
+            $end=(Get-Date).AddSeconds(60)
+            do { Start-Sleep -Seconds 1; try { $targets=Invoke-RestMethod 'http://127.0.0.1:9332/json/list' } catch { $targets=@() } } until (($targets | Where-Object { $_.type -eq 'page' -and $_.url -match 'tauri.localhost' }) -or (Get-Date) -gt $end)
+            $tab=$targets | Where-Object { $_.type -eq 'page' -and $_.url -match 'tauri.localhost' } | Select-Object -First 1
+            if (!$tab) { throw 'Installed UI did not start' }
+            $env:STUDIO_TEST_WS=$tab.webSocketDebuggerUrl
+            @'
+          const sock=new WebSocket(process.env.STUDIO_TEST_WS);
+          const timer=setTimeout(()=>process.exit(1),20000);
+          sock.onopen=()=>sock.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{awaitPromise:true,returnByValue:true,expression:`(async()=>{ const invoke=window.__TAURI__.core.invoke; const [s]=await invoke('snapshot'); document.querySelector('[data-page=settings]').click(); if(document.getElementById('settings').hidden) throw Error('Settings did not open'); await invoke('output_names'); document.querySelector('[data-page=usb]').click(); if(document.getElementById('usb').hidden) throw Error('USB panel did not open'); await invoke('refresh_usb'); return typeof s.note==='string' && document.querySelector('.brand').naturalWidth>0; })()`}}));
+          sock.onmessage=e=>{const r=JSON.parse(e.data);if(r.id!==1)return;clearTimeout(timer);console.log(r.result);process.exit(r.result?.result?.value===true?0:1)};
+          '@ | node -
+            if ($LASTEXITCODE) { throw 'Installed UI / IPC test failed' }
+          } finally { if (!$app.HasExited) { $app.Kill() }; Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS }
           $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Encoding ascii SHA256SUMS.txt
           $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $commit = git rev-parse HEAD
-          gh release create "v$version" --target $commit --title "USB Audio Studio v$version" --notes 'USB cihaz algılama, Windows USB tanısı, Yenile, ayarlar ve yeni stüdyo logosu. Galaxy A15 görünmüyorsa Bağlantı menüsünden Windows USB tanısını açın.' $name SHA256SUMS.txt
+          gh release create "v$version" --target $commit --title "USB Audio Studio v$version" --notes 'Güncel ADB ve scrcpy, Windows çıkışından bağımsız mikrofon algılama, çıkış seçimi ve yeni logo. Galaxy A15 görünmüyorsa Bağlantı menüsünde ADB’yi yeniden başlatın.' $name SHA256SUMS.txt
